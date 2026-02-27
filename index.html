@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistem Inventaris Barang V.0.1 ALPHA - JANGAN DIHAPUS</title>
+    <style>
+        /* CSS BERANTAKAN - TOLONG PERBAIKI */
+        body { background-color: #f0f0f0; font-family: "Comic Sans MS", cursive; }
+        .kotak { width: 500px; margin: 0 auto; background: white; padding: 20px; border: 5px solid red !important; }
+        #data_list { color: blue; font-size: 12px; }
+        .btn { background: green; color: #fff; padding: 10px; cursor: pointer; border: none; }
+        .btn:hover { background: yellow; color: black; }
+        .input-anu { margin-bottom: 10px; display: block; width: 100%; }
+        /* Magic Number & Anti-Responsive */
+        .item { margin-left: 23px; padding-top: 2px; border-bottom: 1px solid black; height: 50px; }
+        h1 { text-decoration: underline; color: maroon; }
+    </style>
+</head>
+<body>
+
+<center>
+    <div class="kotak">
+        <h1>MANAJEMEN BARANG KANTOR</h1>
+        
+        <div id="form-input">
+            <input type="text" id="i1" class="input-anu" placeholder="Nama Barang">
+            <input type="number" id="i2" class="input-anu" placeholder="Harga">
+            <button class="btn" onclick="tambah()">SIMPAN DATA (KLIK DISINI)</button>
+        </div>
+
+        <br>
+        <div style="background: yellow; padding: 5px;">
+            <input type="text" id="cari" onkeyup="cari_barang()" placeholder="Cari barang...">
+        </div>
+
+        <div id="data_list">
+            </div>
+    </div>
+</center>
+
+<script>
+// JAVASCRIPT "SPAGHETTI" - TANTANGAN REFACTORING
+var DB = []; // Global variable (Bad)
+
+function tambah() {
+    var a = document.getElementById('i1').value;
+    var b = document.getElementById('i2').value;
+
+    if (a == "" || b == "") {
+        alert("Woy diisi dulu!");
+    } else {
+        // Objek dengan struktur tidak konsisten
+        var obj = {
+            id: Math.random(),
+            n: a,
+            h: parseInt(b),
+            tgl: new Date()
+        };
+        DB.push(obj);
+        document.getElementById('i1').value = "";
+        document.getElementById('i2').value = "";
+        render(); // Render ulang seluruh DOM (Sangat tidak efisien)
+    }
+}
+
+function render() {
+    var list = document.getElementById('data_list');
+    list.innerHTML = ""; // Menghapus seluruh DOM setiap ada perubahan
+
+    // Loop Manual & Penulisan HTML di JS (XSS Risk)
+    for (var i = 0; i < DB.length; i++) {
+        var html = '<div class="item">' +
+            '<b>' + DB[i].n + '</b> - Rp.' + DB[i].h + 
+            ' <button onclick="hapus(' + DB[i].id + ')">X</button>' +
+            '</div>';
+        list.innerHTML += html;
+    }
+}
+
+function hapus(id) {
+    // Logika hapus yang aneh & berputar-putar
+    var baru = [];
+    for (var j = 0; j < DB.length; j++) {
+        if (DB[j].id != id) {
+            baru.push(DB[j]);
+        }
+    }
+    DB = baru;
+    render();
+}
+
+function cari_barang() {
+    var k = document.getElementById('cari').value;
+    var list = document.getElementById('data_list');
+    list.innerHTML = "";
+
+    // Logika pencarian yang Case-Sensitive (Buruk bagi UX)
+    for (var x = 0; x < DB.length; x++) {
+        if (DB[x].n.includes(k)) {
+            var html = '<div class="item"><b>' + DB[x].n + '</b></div>';
+            list.innerHTML += html;
+        }
+    }
+}
+
+// Fitur Auto-Save yang menyebabkan memory leak jika tidak ditangani
+setInterval(function() {
+    console.log("Saving data..."); // Simulasi proses berat
+    localStorage.setItem('data_sampah', JSON.stringify(DB));
+}, 1000);
+
+</script>
+
+</body>
+</html>
